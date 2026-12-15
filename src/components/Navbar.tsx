@@ -8,8 +8,13 @@ import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import Logo from "@/img/logo2.svg";
 import { BreadMark } from "@/components/artfood/ArtFoodLogo";
 import { ManualGear, CircularConnection } from "@icon-park/react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@/components/AuthProvider";
 
 export const Navbar = () => {
+  const { user, logout } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
@@ -70,7 +75,16 @@ export const Navbar = () => {
     { name: "Contato", href: "/contato" },
     { name: "Novidades", href: "/novidades" },
     { name: "Blog", href: "/blog" },
+    ...(user ? [{ name: "Documentos", href: "/documentos" }] : []),
   ];
+
+  const handleLogout = async () => {
+    await logout();
+    if (pathname?.startsWith("/documentos")) {
+      router.replace("/");
+    }
+    router.refresh();
+  };
 
   const products = [
     {
@@ -113,10 +127,24 @@ export const Navbar = () => {
         {/* get started  */}
         <div className="gap-3 nav__item mr-2 lg:flex ml-auto lg:ml-0 lg:order-2">
           <ThemeChanger onChange={handleThemeChange} />
-          <div className="hidden mr-3 lg:flex nav__item">
+          <div className="hidden mr-3 lg:flex lg:items-center nav__item">
             <a href="https://dashboard.assoftware.com.br/" className="px-6 py-2 text-white bg-custom1 rounded-md md:ml-5">
               Area do Cliente
             </a>
+            {user ? (
+              <button
+                type="button"
+                onClick={handleLogout}
+                title={`Conectado como ${user}`}
+                className="px-4 py-2 ml-3 border rounded-md text-custom1 border-custom1 hover:bg-custom1 hover:text-white"
+              >
+                Sair
+              </button>
+            ) : (
+              <Link href="/login" className="px-4 py-2 ml-3 border rounded-md text-custom1 border-custom1 hover:bg-custom1 hover:text-white">
+                Entrar
+              </Link>
+            )}
           </div>
         </div>
 
@@ -179,6 +207,19 @@ export const Navbar = () => {
                   <a href="https://dashboard.assoftware.com.br/" className="w-full px-6 py-2 mt-3 text-center text-white bg-custom1 rounded-md lg:ml-5">
                     Area do Cliente
                   </a>
+                  {user ? (
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full px-6 py-2 mt-3 text-center border rounded-md text-custom1 border-custom1"
+                    >
+                      Sair ({user})
+                    </button>
+                  ) : (
+                    <Link href="/login" className="w-full px-6 py-2 mt-3 text-center border rounded-md text-custom1 border-custom1">
+                      Entrar
+                    </Link>
+                  )}
                 </>
               </Disclosure.Panel>
             </>

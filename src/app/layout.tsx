@@ -9,6 +9,7 @@ import "@/styles/nprogress.css"; // Import the spinner CSS
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import PopupWidget from "@/components/PopupWidget";
+import { AuthProvider } from "@/components/AuthProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -33,13 +34,15 @@ export default function RootLayout({
       </Head>
       <body className={inter.className}>
         <ThemeProvider attribute="class">
-          <div id="spinner-overlay" className="spinner-overlay">
-            <div className="spinner"></div>
-          </div>
-          <Navbar />
-          <div>{children}</div>
-          <Footer />
-          <PopupWidget />
+          <AuthProvider>
+            <div id="spinner-overlay" className="spinner-overlay">
+              <div className="spinner"></div>
+            </div>
+            <Navbar />
+            <div>{children}</div>
+            <Footer />
+            <PopupWidget />
+          </AuthProvider>
         </ThemeProvider>
 
         {/* Script de inicialização do Google Analytics */}
